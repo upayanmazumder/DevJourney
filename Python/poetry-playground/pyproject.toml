@@ -5,7 +5,7 @@ description = "Testing Poetry dependency management"
 authors = [{ name = "Upayan Mazumder", email = "upayanm3@gmail.com" }]
 license = "MIT"
 requires-python = ">=3.14"
-dependencies = ["requests (>=2.34.2,<3.0.0)", "rich (>=13,<14)"]
+dependencies = ["requests (>=2.34.2,<3.0.0)", "rich"]
 
 
 [build-system]
