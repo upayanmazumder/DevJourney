@@ -11,3 +11,8 @@ dependencies = ["requests (>=2.34.2,<3.0.0)", "rich"]
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
+
+[dependency-groups]
+dev = [
+    "pytest (>=9.2.0,<10.0.0)"
+]
