@@ -47,7 +47,7 @@
     "tailwindcss": "^4.3.5",
     "typescript": "5.4.5",
     "undici": "^7.29.1",
-    "vite": "^7.3.6",
+    "vite": "^8.4.4",
     "vite-tsconfig-paths": "^4.2.1"
   },
   "dependencies": {

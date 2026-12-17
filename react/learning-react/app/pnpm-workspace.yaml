@@ -2,6 +2,7 @@ allowBuilds:
   core-js: true
   core-js-pure: true
 overrides:
+  terser: ^5.51.3
   "@tootallnate/once": ^2.0.1
   body-parser: ^2.4.0
   colord: ^2.9.4
