@@ -245,6 +245,8 @@ def show_comparison():
     mem1 = measure_peak_memory(iterative_modexp, args)
     mem2 = measure_peak_memory(sliding_window_modexp, args)
     expected = pow(a, e, n)
+    if choice != "y":
+        print(f"\n{a}^{e} mod {n} = {r1}")
     print(f"\n{'':<26}{'Iterative':<14}Sliding window")
     print(f"{'Table entries':<26}{0:<14}{table_size}")
     print(f"{'Modular multiplications':<26}{m1:<14}{m2}")
