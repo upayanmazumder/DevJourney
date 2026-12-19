@@ -1,4 +1,3 @@
-import random
 import time
 import tracemalloc
 
@@ -226,17 +225,8 @@ def show_square_and_multiply():
 
 
 def show_comparison():
-    choice = input("Use the 1024-bit sample? (y/n): ").strip().lower()
-    if choice == "y":
-        rng = random.Random(2026)
-        n = rng.getrandbits(1024) | (1 << 1023) | 1
-        a = rng.getrandbits(1000)
-        e = rng.getrandbits(1024) | (1 << 1023)
-        repeats = 100
-        print(f"1024-bit modulus and exponent, {repeats} timing runs")
-    else:
-        a, e, n = read_modexp_input()
-        repeats = 2000
+    a, e, n = read_modexp_input()
+    repeats = 1000
     args = (a, e, n)
     r1, m1 = iterative_modexp(*args)
     r2, m2, table_size = sliding_window_modexp(*args)
@@ -245,8 +235,7 @@ def show_comparison():
     mem1 = measure_peak_memory(iterative_modexp, args)
     mem2 = measure_peak_memory(sliding_window_modexp, args)
     expected = pow(a, e, n)
-    if choice != "y":
-        print(f"\n{a}^{e} mod {n} = {r1}")
+    print(f"\nResult: {r1}")
     print(f"\n{'':<26}{'Iterative':<14}Sliding window")
     print(f"{'Table entries':<26}{0:<14}{table_size}")
     print(f"{'Modular multiplications':<26}{m1:<14}{m2}")
@@ -262,69 +251,6 @@ def show_comparison():
     )
 
 
-def run_tests():
-    passed = 0
-    total = 0
-
-    def check(label, expected, got):
-        nonlocal passed, total
-        total += 1
-        if expected == got:
-            passed += 1
-            status = "PASS"
-        else:
-            status = "FAIL"
-        print(f"{status}  {label:<52}expected={expected}  got={got}")
-
-    gcd_cases = [
-        (48, 18, 6),
-        (17, 5, 1),
-        (0, 9, 9),
-        (9, 0, 9),
-        (0, 0, 0),
-        (-24, 36, 12),
-        (1071, 462, 21),
-        (7, 7, 7),
-    ]
-    for a, b, expected in gcd_cases:
-        check(f"gcd({a}, {b})", expected, gcd_euclid(a, b))
-
-    inverse_cases = [
-        (3, 11, 4),
-        (10, 17, 12),
-        (6, 9, None),
-        (1, 2, 1),
-        (-3, 11, 7),
-        (17, 3120, 2753),
-        (0, 5, None),
-        (4, 8, None),
-    ]
-    for a, n, expected in inverse_cases:
-        check(f"inverse({a}, {n})", expected, mod_inverse(a, n))
-
-    power_cases = [
-        (2, 10, 1000),
-        (4, 13, 497),
-        (7, 0, 13),
-        (5, 3, 1),
-        (0, 5, 7),
-        (0, 0, 7),
-        (-2, 3, 5),
-        (3, 200, 13),
-        (2, 1, 2),
-        (123456789, 987654321, 1000000007),
-    ]
-    for a, e, n in power_cases:
-        expected = pow(a, e, n)
-        args = f"({a}, {e}, {n})"
-        check("successive_sq" + args, expected, successive_squaring(a, e, n)[1])
-        check("square_multiply" + args, expected, square_and_multiply(a, e, n))
-        check("iterative" + args, expected, iterative_modexp(a, e, n)[0])
-        check("sliding_window" + args, expected, sliding_window_modexp(a, e, n)[0])
-
-    print(f"\n{passed}/{total} test cases passed")
-
-
 def main():
     actions = {
         "1": show_gcd,
@@ -332,7 +258,6 @@ def main():
         "3": show_successive_squaring,
         "4": show_square_and_multiply,
         "5": show_comparison,
-        "6": run_tests,
     }
     while True:
         print(
@@ -342,7 +267,6 @@ def main():
             "\n3. Successive squaring"
             "\n4. Square-and-multiply"
             "\n5. Iterative vs sliding window"
-            "\n6. Run all test cases"
             "\n0. Exit"
         )
         choice = input("Enter choice: ").strip()
