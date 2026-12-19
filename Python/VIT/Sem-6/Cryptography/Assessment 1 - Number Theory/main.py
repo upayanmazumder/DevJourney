@@ -183,107 +183,97 @@ def show_inverse():
         return
     r = a % n
     g, x, y = extended_gcd(r, n)
-    print()
-    print(f"a mod n = {r}")
-    print(f"gcd({r}, {n}) = {g}")
-    print(f"Bezout coefficients: x = {x}, y = {y}")
+    print(f"\na mod n = {r}\ngcd({r}, {n}) = {g}")
     print(f"{r}*({x}) + {n}*({y}) = {r * x + n * y}")
     inv = mod_inverse(a, n)
     if inv is None:
-        print(f"No modular inverse exists because gcd({r}, {n}) != 1.")
+        print(f"No inverse exists because gcd({r}, {n}) is not 1.")
     else:
-        print(f"Modular inverse of {a} mod {n} = {inv}")
-        print(f"Verification: ({a} * {inv}) mod {n} = {(a * inv) % n}")
+        print(f"Inverse of {a} mod {n} = {inv}")
+        print(f"Check: ({a} * {inv}) mod {n} = {(a * inv) % n}")
 
 
 def show_successive_squaring():
     a, e, n = read_modexp_input()
     powers, result = successive_squaring(a, e, n)
-    print()
     if n == 1:
-        print("Modulus is 1, so every result is 0.")
-        print(f"Result: {a}^{e} mod {n} = 0")
+        print("\nModulus is 1, so the result is 0.")
         return
-    print(f"Binary of e = {bin(e)[2:]}")
-    print(f"{'i':<4}{'2^i':<8}{'a^(2^i) mod n':<24}{'bit of e'}")
+    print(f"\nBinary of e = {bin(e)[2:]}")
+    print(f"{'i':<4}{'2^i':<8}{'a^(2^i) mod n':<20}bit")
     for i, p in enumerate(powers):
-        print(f"{i:<4}{2 ** i:<8}{p:<24}{(e >> i) & 1}")
-    chosen = [p for i, p in enumerate(powers) if (e >> i) & 1]
-    if chosen:
-        print("Terms multiplied:", " * ".join(str(p) for p in chosen))
-    else:
-        print("No bits set in e, result is 1 mod n.")
-    print(f"Result: {a}^{e} mod {n} = {result}")
-    print(f"Verification with built-in pow: {pow(a, e, n)}")
+        print(f"{i:<4}{2 ** i:<8}{p:<20}{(e >> i) & 1}")
+    used = [str(p) for i, p in enumerate(powers) if (e >> i) & 1]
+    if used:
+        print("Multiplied:", " * ".join(used))
+    print(f"{a}^{e} mod {n} = {result}")
+    print(f"Check with pow: {pow(a, e, n)}")
 
 
 def show_square_and_multiply():
     a, e, n = read_modexp_input()
     trace = []
     result = square_and_multiply(a, e, n, trace)
-    print()
     if n == 1:
-        print("Modulus is 1, so every result is 0.")
+        print("\nModulus is 1, so the result is 0.")
     else:
-        print(f"Binary of e = {bin(e)[2:]}")
-        print(f"{'bit':<6}{'after square':<18}{'after multiply'}")
-        for bit, sq, res in trace:
-            print(f"{bit:<6}{sq:<18}{res}")
-    print(f"Result: {a}^{e} mod {n} = {result}")
-    print(f"Verification with built-in pow: {pow(a, e, n)}")
+        print(f"\nBinary of e = {bin(e)[2:]}")
+        print(f"{'bit':<6}{'after square':<16}after multiply")
+        for bit, squared, res in trace:
+            print(f"{bit:<6}{squared:<16}{res}")
+    print(f"{a}^{e} mod {n} = {result}")
+    print(f"Check with pow: {pow(a, e, n)}")
 
 
 def show_comparison():
-    choice = input("Use default 1024-bit sample? (y/n): ").strip().lower()
+    choice = input("Use the 1024-bit sample? (y/n): ").strip().lower()
     if choice == "y":
         rng = random.Random(2026)
         n = rng.getrandbits(1024) | (1 << 1023) | 1
         a = rng.getrandbits(1000)
         e = rng.getrandbits(1024) | (1 << 1023)
         repeats = 100
-        print(f"Sample: 1024-bit modulus, 1024-bit exponent, {repeats} timing runs")
+        print(f"1024-bit modulus and exponent, {repeats} timing runs")
     else:
         a, e, n = read_modexp_input()
         repeats = 2000
-    r1, m1 = iterative_modexp(a, e, n)
-    r2, m2, t2 = sliding_window_modexp(a, e, n)
-    time1 = measure_time(iterative_modexp, (a, e, n), repeats)
-    time2 = measure_time(sliding_window_modexp, (a, e, n), repeats)
-    mem1 = measure_peak_memory(iterative_modexp, (a, e, n))
-    mem2 = measure_peak_memory(sliding_window_modexp, (a, e, n))
-    print()
-    print(f"{'Metric':<28}{'Iterative (R-to-L)':<22}{'Sliding window (k=4)'}")
-    print(f"{'Precomputed table entries':<28}{0:<22}{t2}")
-    print(f"{'Modular multiplications':<28}{m1:<22}{m2}")
-    print(f"{'Execution time (ms)':<28}{time1 * 1000:<22.4f}{time2 * 1000:.4f}")
-    print(f"{'Peak memory (bytes)':<28}{mem1:<22}{mem2}")
-    print(f"{'Same result as pow()':<28}{str(r1 == pow(a, e, n)):<22}{r2 == pow(a, e, n)}")
-    print()
-    print("Justification:")
-    print("1. Iterative modular exponentiation keeps only result, base and e,")
-    print("   so extra memory stays constant and no table is stored.")
-    print("2. Sliding window needs a table of 2^(k-1) precomputed values and more")
-    print("   code, which costs RAM and flash on a small wearable microcontroller.")
-    print("3. Sliding window does fewer multiplications, so it is faster, but the")
-    print("   saving is small compared with the extra memory it needs.")
-    print("4. Wearable sensors have limited RAM, battery and CPU, so the memory-")
-    print("   efficient iterative method is the most suitable choice on the sensor.")
-    print("5. Sliding window is better on the hospital gateway, which has more")
-    print("   memory and handles many sensors, where speed matters more.")
+    args = (a, e, n)
+    r1, m1 = iterative_modexp(*args)
+    r2, m2, table_size = sliding_window_modexp(*args)
+    t1 = measure_time(iterative_modexp, args, repeats) * 1000
+    t2 = measure_time(sliding_window_modexp, args, repeats) * 1000
+    mem1 = measure_peak_memory(iterative_modexp, args)
+    mem2 = measure_peak_memory(sliding_window_modexp, args)
+    expected = pow(a, e, n)
+    print(f"\n{'':<26}{'Iterative':<14}Sliding window")
+    print(f"{'Table entries':<26}{0:<14}{table_size}")
+    print(f"{'Modular multiplications':<26}{m1:<14}{m2}")
+    print(f"{'Time (ms)':<26}{t1:<14.4f}{t2:.4f}")
+    print(f"{'Peak memory (bytes)':<26}{mem1:<14}{mem2}")
+    print(f"{'Matches pow()':<26}{str(r1 == expected):<14}{r2 == expected}")
+    print(
+        "\nThe iterative method keeps only result, base and e, so its memory stays"
+        "\nconstant. Sliding window stores a table of precomputed powers and uses"
+        "\nfewer multiplications, but the saving is small. A wearable sensor has"
+        "\nlittle RAM and battery, so the iterative method suits it. Sliding window"
+        "\nsuits the hospital gateway, which has more memory and needs speed."
+    )
 
 
 def run_tests():
     passed = 0
     total = 0
 
-    def report(label, expected, got):
+    def check(label, expected, got):
         nonlocal passed, total
         total += 1
-        ok = expected == got
-        passed += ok
-        print(f"{'PASS' if ok else 'FAIL'}  {label:<34} expected={expected}  got={got}")
+        if expected == got:
+            passed += 1
+            status = "PASS"
+        else:
+            status = "FAIL"
+        print(f"{status}  {label:<52}expected={expected}  got={got}")
 
-    print("--- GCD ---")
     gcd_cases = [
         (48, 18, 6),
         (17, 5, 1),
@@ -294,11 +284,10 @@ def run_tests():
         (1071, 462, 21),
         (7, 7, 7),
     ]
-    for a, b, exp in gcd_cases:
-        report(f"gcd({a}, {b})", exp, gcd_euclid(a, b))
+    for a, b, expected in gcd_cases:
+        check(f"gcd({a}, {b})", expected, gcd_euclid(a, b))
 
-    print("--- Modular inverse ---")
-    inv_cases = [
+    inverse_cases = [
         (3, 11, 4),
         (10, 17, 12),
         (6, 9, None),
@@ -308,11 +297,10 @@ def run_tests():
         (0, 5, None),
         (4, 8, None),
     ]
-    for a, n, exp in inv_cases:
-        report(f"inverse({a}, {n})", exp, mod_inverse(a, n))
+    for a, n, expected in inverse_cases:
+        check(f"inverse({a}, {n})", expected, mod_inverse(a, n))
 
-    print("--- Modular exponentiation (all four methods) ---")
-    exp_cases = [
+    power_cases = [
         (2, 10, 1000),
         (4, 13, 497),
         (7, 0, 13),
@@ -324,19 +312,19 @@ def run_tests():
         (2, 1, 2),
         (123456789, 987654321, 1000000007),
     ]
-    for a, e, n in exp_cases:
-        exp = pow(a, e, n)
-        report(f"successive_sq({a}, {e}, {n})", exp, successive_squaring(a, e, n)[1])
-        report(f"square_multiply({a}, {e}, {n})", exp, square_and_multiply(a, e, n))
-        report(f"iterative({a}, {e}, {n})", exp, iterative_modexp(a, e, n)[0])
-        report(f"sliding_window({a}, {e}, {n})", exp, sliding_window_modexp(a, e, n)[0])
+    for a, e, n in power_cases:
+        expected = pow(a, e, n)
+        args = f"({a}, {e}, {n})"
+        check("successive_sq" + args, expected, successive_squaring(a, e, n)[1])
+        check("square_multiply" + args, expected, square_and_multiply(a, e, n))
+        check("iterative" + args, expected, iterative_modexp(a, e, n)[0])
+        check("sliding_window" + args, expected, sliding_window_modexp(a, e, n)[0])
 
-    print()
-    print(f"{passed}/{total} test cases passed")
+    print(f"\n{passed}/{total} test cases passed")
 
 
 def main():
-    options = {
+    actions = {
         "1": show_gcd,
         "2": show_inverse,
         "3": show_successive_squaring,
@@ -345,20 +333,20 @@ def main():
         "6": run_tests,
     }
     while True:
-        print()
-        print("=== Number-Theoretic Algorithms for Healthcare IoT Security ===")
-        print("1. GCD (Euclidean Algorithm)")
-        print("2. Modular Inverse (Extended Euclidean Algorithm)")
-        print("3. Successive Squaring Method")
-        print("4. Fast Modular Exponentiation (Square-and-Multiply)")
-        print("5. Iterative vs Sliding Window comparison and justification")
-        print("6. Run all built-in test cases")
-        print("0. Exit")
+        print(
+            "\nNumber Theory for Healthcare IoT Security"
+            "\n1. GCD"
+            "\n2. Modular inverse"
+            "\n3. Successive squaring"
+            "\n4. Square-and-multiply"
+            "\n5. Iterative vs sliding window"
+            "\n6. Run all test cases"
+            "\n0. Exit"
+        )
         choice = input("Enter choice: ").strip()
         if choice == "0":
-            print("Exiting.")
             break
-        action = options.get(choice)
+        action = actions.get(choice)
         if action is None:
             print("Invalid choice.")
             continue
