@@ -144,16 +144,18 @@ def fermat(a, p):
     return mod_pow(a, p - 1, p), mod_pow(a, p - 2, p)
 
 
-def show_crt():
+def read_pairs():
     k = read_int("Enter number of congruences k: ")
-    if k < 1:
-        print("k must be at least 1.")
-        return
     pairs = []
     for i in range(1, k + 1):
         a = read_int(f"Enter a{i}: ")
         m = read_int(f"Enter m{i}: ")
         pairs.append((a, m))
+    return pairs
+
+
+def show_crt():
+    pairs = read_pairs()
     try:
         x, M, rows, coprime = crt(pairs)
     except ValueError as err:
@@ -229,14 +231,33 @@ def show_miller_rabin():
 
 
 def show_full_run():
-    print("CRT")
-    show_crt()
-    print("\nEuler's Totient")
-    show_totient()
-    print("\nFermat's Little Theorem")
-    show_fermat()
-    print("\nMiller-Rabin")
-    show_miller_rabin()
+    pairs = read_pairs()
+    N = read_int("Enter N: ")
+    p = read_int("Enter prime p: ")
+    a = read_int("Enter integer a (coprime to p): ")
+    n = read_int("Enter candidate n: ")
+    lines = []
+    try:
+        x = crt(pairs)[0]
+        lines.append(f"CRT solution = {x}" if x is not None else "CRT: no solution exists")
+    except ValueError as err:
+        lines.append(f"CRT: invalid input, {err}")
+    try:
+        lines.append(f"φ({N}) = {totient(N)[0]}")
+    except ValueError as err:
+        lines.append(f"Totient: invalid input, {err}")
+    try:
+        check, inv = fermat(a, p)
+        b = f"({a})" if a < 0 else a
+        lines.append(f"{b}^({p}-1) mod {p} = {check}")
+        lines.append(f"Modular inverse of {a} mod {p} = {inv}")
+    except ValueError as err:
+        lines.append(f"Fermat: invalid input, {err}")
+    result, _, _, rounds = miller_rabin(n)
+    if rounds:
+        lines.append("Miller-Rabin bases tested: " + ", ".join(str(r[0]) for r in rounds))
+    lines.append(f"Miller-Rabin result for {n} = {result}")
+    print("\nResults\n" + "\n".join(lines))
 
 
 def main():
